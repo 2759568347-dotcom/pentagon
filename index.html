@@ -151,14 +151,14 @@ input[type=range]::-moz-range-thumb{
 .app.compact input[type=range]{width:104px}
 .app.compact .top p{display:none}
 </style>
-<meta name="AIGC" content="{&#34;AIGC&#34;:{&#34;Label&#34;:&#34;1&#34;,&#34;ContentProducer&#34;:&#34;001191340000711771143J00000&#34;,&#34;ProduceID&#34;:&#34;4b947ffa879a935839d272b37c52d62be5072df626502a8425454ffeb1d95dd2&#34;,&#34;ReservedCode1&#34;:&#34;&#34;,&#34;ContentPropagator&#34;:&#34;001191340000711771143J00000&#34;,&#34;PropagateID&#34;:&#34;4b947ffa879a935839d272b37c52d62be5072df626502a8425454ffeb1d95dd2&#34;,&#34;ReservedCode2&#34;:&#34;&#34;}}"/></head>
+<meta name="AIGC" content="{&#34;AIGC&#34;:{&#34;Label&#34;:&#34;1&#34;,&#34;ContentProducer&#34;:&#34;001191340000711771143J00000&#34;,&#34;ProduceID&#34;:&#34;288547083f7010e01253d34ae859f88d6304b02b9a8cbadc54dee23c8f169e90&#34;,&#34;ReservedCode1&#34;:&#34;&#34;,&#34;ContentPropagator&#34;:&#34;001191340000711771143J00000&#34;,&#34;PropagateID&#34;:&#34;288547083f7010e01253d34ae859f88d6304b02b9a8cbadc54dee23c8f169e90&#34;,&#34;ReservedCode2&#34;:&#34;&#34;}}"/></head>
 <body>
 <div class="app">
 
   <header class="top">
     <div>
       <h1>半径绕圆心旋转 · 生成正五边形与五角星</h1>
-      <p>半径每旋转 <b>72°</b> 落下一个顶点，五次正好回到起点；实时测算对角线与边长之比 d / a</p>
+      半径每旋转 72° 落下一个顶点，五次正好回到起点；实时演算边长与对角线之比 a / d
     </div>
     <div class="badge">AI 融合 · 动态几何验证</div>
   </header>
@@ -168,10 +168,10 @@ input[type=range]::-moz-range-thumb{
 
     <aside class="panel">
       <div class="card hero">
-        <div class="lab">对角线与边长之比  d / a</div>
-        <div class="big" id="ratio">1.618034</div>
-        <div class="sub" id="ratioSub">φ = (1+√5)/2 = 1.618034</div>
-        <div class="verdict" id="verdict">✓ d / a = φ，恒定不变</div>
+        <div class="lab">边长与对角线之比  a / d</div>
+        <div class="big" id="ratio">0.618034</div>
+        <div class="sub" id="ratioSub">1/φ = (√5−1)/2 = 0.618034</div>
+        <div class="verdict" id="verdict">✓ a / d = 0.618，恒定不变</div>
       </div>
 
       <div class="card rows">
@@ -184,7 +184,7 @@ input[type=range]::-moz-range-thumb{
 
       <div class="card note" id="note">
         半径每旋转 <em>72°</em> 落下一个顶点，5 次累计 360° 回到起点，正五边形闭合。
-        此时隔一个顶点连线即五角星，其对角线 d 与边长 a 之比恒为 <em>2cos36° = φ ≈ 1.618</em>。
+        此时隔一个顶点连线即五角星，其边长 a 与对角线 d 之比恒为 <em>1/(2cos36°) = (√5−1)/2 ≈ 0.618</em>。
         把旋转角改成 60°、90°，图形便不再与 φ 相关。
       </div>
     </aside>
@@ -755,8 +755,10 @@ input[type=range]::-moz-range-thumb{
     var g = geom(S.theta);
     var a = 2 * Math.sin(S.theta * D2R / 2);
     var d = 2 * Math.sin(S.theta * D2R);
-    var ratio = 2 * Math.cos(S.theta * D2R / 2);
-    var diff = Math.abs(ratio - PHI);
+    var ratioDA = 2 * Math.cos(S.theta * D2R / 2);   // d / a ≥ 1
+    var INV_PHI = 1 / PHI;                            // 0.6180339887…
+    var ratio = 1 / ratioDA;                          // a / d ≤ 1，面板以此为准
+    var diff = Math.abs(ratio - INV_PHI);
     var isPhi = diff < 1e-6;
 
     setText(elTheta, 'theta', S.theta + '°');
@@ -772,11 +774,11 @@ input[type=range]::-moz-range-thumb{
     }
 
     if (isPhi) {
-      setText(elRatioSub, 'sub', 'φ = (1+√5)/2 = ' + PHI.toFixed(6));
-      setText(elVerdict, 'verdict', '✓ d / a = φ，旋转过程中恒定不变');
+      setText(elRatioSub, 'sub', '1/φ = (√5−1)/2 = ' + INV_PHI.toFixed(6));
+      setText(elVerdict, 'verdict', '✓ a / d = 0.618，旋转过程中恒定不变');
     } else {
-      setText(elRatioSub, 'sub', 'φ = (1+√5)/2 = ' + PHI.toFixed(6) + '　差 ' + diff.toFixed(6));
-      setText(elVerdict, 'verdict', '✗ d / a ≠ φ，仅当 θ = 72° 时等于 φ');
+      setText(elRatioSub, 'sub', '1/φ = (√5−1)/2 = ' + INV_PHI.toFixed(6));
+      setText(elVerdict, 'verdict', '✗ 差 ' + diff.toFixed(6) + '，仅 θ = 72° 时等于 0.618');
     }
 
     if (S.spins < g.rotations) {
